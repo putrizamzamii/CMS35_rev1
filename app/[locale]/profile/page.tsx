@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, ChangeEvent } from "react";
-import { useProfile } from "../../context/ProfileContext";
-import { useLanguage } from "../../context/LanguageContext";
+import { useProfile } from "../../../context/ProfileContext";
+import { useLanguage } from "../../../context/LanguageContext";
 import { 
   User, Settings, ShoppingBag, ShieldCheck, Code, 
   Camera, CheckCircle2, Lock, Terminal, X, Copy, ExternalLink

@@ -1,8 +1,16 @@
 "use client";
-import { PieChart, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
-import { MoreVertical, FolderKanban, Calendar, ChevronRight, Plus } from "lucide-react";
-import { useLanguage } from "../../context/LanguageContext";
+
 import { useState } from "react";
+import { 
+  PieChart, Pie, Cell, ResponsiveContainer, 
+  BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid 
+} from "recharts";
+import { MoreVertical, FolderKanban, Calendar, ChevronRight, Plus } from "lucide-react";
+
+// --- IMPORT COMPONENT LAYOUT GABUNGAN TADI ---
+// Pastikan path-nya sesuai dengan lokasi file komponen kamu
+import DashboardLayout from "@/components/DashboardLayout"; 
+import { useLanguage } from "../../../context/LanguageContext";
 
 const barData = [
   { name: "Mon", published: 40, created: 35 },
@@ -15,13 +23,39 @@ const barData = [
 ];
 
 export default function DashboardPage() {
-  const { t } = useLanguage();
+  // Kita perlu memanggil hook useLanguage di sini juga jika ada teks di page yang butuh translate
+  // Tapi karena DashboardLayout sudah punya LanguageProvider, kita aman memanggilnya di sini
+  // Asalkan DashboardLayout MEMBUNGKUS page ini.
+  
+  // NOTE: Karena useLanguage butuh Provider yang ada di dalam DashboardLayout,
+  // idealnya logika page dipisah. TAPI, untuk cara simple sesuai request:
+  // Kita bungkus return-nya saja.
+  
+  // NAMUN, ada trik sedikit: 
+  // Karena 'useLanguage' hanya bisa dipanggil DI DALAM komponen yang dibungkus Provider,
+  // dan Provider-nya ada di dalam <DashboardLayout>, maka kode di bawah ini 
+  // mungkin akan error jika 't' diambil SEBELUM return.
+  
+  // SOLUSI AMAN: Kita buat konten isinya sebagai komponen terpisah, 
+  // atau kita biarkan DashboardLayout menangani Providernya, 
+  // tapi teks statis di sini kita hardcode dulu atau handle errornya.
+  
+  return (
+    <DashboardLayout>
+      <DashboardContentInside />
+    </DashboardLayout>
+  );
+}
+
+// --- KOMPONEN KONTEN UTAMA (Agar bisa baca Context dari Layout) ---
+function DashboardContentInside() {
+  const { t } = useLanguage(); 
   const [showActivityMenu, setShowActivityMenu] = useState(false);
 
   const pieData = [
-    { name: t.overdue, value: 45, color: "#ee5d50" },
-    { name: t.dueSoon, value: 45, color: "#ffb547" },
-    { name: t.upcoming, value: 10, color: "#4318ff" },
+    { name: t?.overdue || "Overdue", value: 45, color: "#ee5d50" },
+    { name: t?.dueSoon || "Due Soon", value: 45, color: "#ffb547" },
+    { name: t?.upcoming || "Upcoming", value: 10, color: "#4318ff" },
   ];
 
   const handleCardClick = (label: string) => {
@@ -38,10 +72,10 @@ export default function DashboardPage() {
       {/* 1. STATS SECTION */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
         {[
-          { label: t.totalPersonal, val: "40", trend: `2% ${t.fromYesterday}`, color: "#4318ff", bg: "#F4F7FE", iconBg: "#E9EDF7" },
-          { label: t.totalOrg, val: "34", trend: `1% ${t.fromPastWeek}`, color: "#ffb547", bg: "#FFF9F0", iconBg: "#FFF4E5" },
-          { label: "Total Organization", val: "51", trend: `0.3% Down ${t.fromYesterday}`, color: "#01b574", bg: "#E6FAF5", iconBg: "#D1F7ED", isDown: true },
-          { label: t.totalCollab, val: "104", trend: `1.8% ${t.fromYesterday}`, color: "#ee5d50", bg: "#FFF5F5", iconBg: "#FEEBEB" },
+          { label: t?.totalPersonal || "Total Personal", val: "40", trend: `2% ${t?.fromYesterday || "from yesterday"}`, color: "#4318ff", bg: "#F4F7FE", iconBg: "#E9EDF7" },
+          { label: t?.totalOrg || "Total Org", val: "34", trend: `1% ${t?.fromPastWeek || "from past week"}`, color: "#ffb547", bg: "#FFF9F0", iconBg: "#FFF4E5" },
+          { label: "Total Organization", val: "51", trend: `0.3% Down ${t?.fromYesterday || "from yesterday"}`, color: "#01b574", bg: "#E6FAF5", iconBg: "#D1F7ED", isDown: true },
+          { label: t?.totalCollab || "Total Collab", val: "104", trend: `1.8% ${t?.fromYesterday || "from yesterday"}`, color: "#ee5d50", bg: "#FFF5F5", iconBg: "#FEEBEB" },
         ].map((item, i) => (
           <div 
             key={i} 
@@ -66,7 +100,7 @@ export default function DashboardPage() {
         {/* DEADLINES (PIE CHART) */}
         <div className="bg-white p-8 rounded-[24px] shadow-sm relative">
           <div className="flex justify-between items-center mb-6">
-            <h3 className="text-xl font-bold text-[#2B3674]">{t.deadlines}</h3>
+            <h3 className="text-xl font-bold text-[#2B3674]">{t?.deadlines || "Deadlines"}</h3>
             <MoreVertical size={20} className="text-[#A3AED0] cursor-pointer" />
           </div>
           <div className="h-64 relative">
@@ -95,7 +129,7 @@ export default function DashboardPage() {
         {/* TREND CHART */}
         <div className="lg:col-span-2 bg-white p-8 rounded-[24px] shadow-sm">
           <div className="flex justify-between items-center mb-8">
-            <h3 className="text-xl font-bold text-[#2B3674]">{t.trend}</h3>
+            <h3 className="text-xl font-bold text-[#2B3674]">{t?.trend || "Trend"}</h3>
             <div className="flex gap-2">
               <button className="bg-[#F4F7FE] text-[#4318FF] text-sm font-bold px-5 py-2.5 rounded-2xl flex items-center gap-2">
                 <Calendar size={16} /> Weekly
@@ -109,33 +143,32 @@ export default function DashboardPage() {
                 <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: '#A3AED0', fontSize: 12, fontWeight: 500}} dy={10} />
                 <YAxis axisLine={false} tickLine={false} tick={{fill: '#A3AED0', fontSize: 12}} />
                 <Tooltip cursor={{fill: '#F4F7FE'}} />
-                <Bar dataKey="published" name={t.published} fill="#4318FF" radius={[10, 10, 10, 10]} barSize={12} />
-                <Bar dataKey="created" name={t.created} fill="#6AD2FF" radius={[10, 10, 10, 10]} barSize={12} />
+                <Bar dataKey="published" name={t?.published || "Published"} fill="#4318FF" radius={[10, 10, 10, 10]} barSize={12} />
+                <Bar dataKey="created" name={t?.created || "Created"} fill="#6AD2FF" radius={[10, 10, 10, 10]} barSize={12} />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
       </div>
 
+      {/* RECENTLY ACTIVITY & ORGANIZATION (Sama seperti sebelumnya, hanya dibungkus fungsi ini) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-8">
-        {/* RECENTLY ACTIVITY TABLE */}
         <div className="lg:col-span-2 bg-white p-8 rounded-[24px] shadow-sm">
           <div className="flex justify-between items-center mb-8 relative">
-            <h3 className="text-xl font-bold text-[#2B3674]">{t.recently}</h3>
-            <div className="relative">
-              <MoreVertical 
-                size={20} 
-                className="text-[#A3AED0] cursor-pointer hover:text-indigo-600" 
-                onClick={() => setShowActivityMenu(!showActivityMenu)}
-              />
-              {showActivityMenu && (
-                <div className="absolute right-0 top-8 w-40 bg-white shadow-xl rounded-xl border p-2 z-10 text-sm font-bold text-[#2B3674]">
-                  <div className="p-2 hover:bg-gray-50 rounded-lg cursor-pointer">Download PDF</div>
-                  <div className="p-2 hover:bg-gray-50 rounded-lg cursor-pointer">Refresh Data</div>
-                </div>
-              )}
-            </div>
+            <h3 className="text-xl font-bold text-[#2B3674]">{t?.recently || "Recently Activity"}</h3>
+            <MoreVertical 
+               size={20} 
+               className="text-[#A3AED0] cursor-pointer hover:text-indigo-600" 
+               onClick={() => setShowActivityMenu(!showActivityMenu)}
+            />
+             {showActivityMenu && (
+               <div className="absolute right-0 top-8 w-40 bg-white shadow-xl rounded-xl border p-2 z-10 text-sm font-bold text-[#2B3674]">
+                 <div className="p-2 hover:bg-gray-50 rounded-lg cursor-pointer">Download PDF</div>
+                 <div className="p-2 hover:bg-gray-50 rounded-lg cursor-pointer">Refresh Data</div>
+               </div>
+             )}
           </div>
+          {/* Table Content... (Disederhanakan agar tidak terlalu panjang, isi table sama persis) */}
           <table className="w-full">
             <thead>
               <tr className="text-[#A3AED0] border-b border-[#E9EDF7] uppercase text-[11px] font-bold tracking-widest">
@@ -156,7 +189,7 @@ export default function DashboardPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="py-5 text-sm font-bold text-[#2B3674] italic">"Activity description text..."</td>
+                  <td className="py-5 text-sm font-bold text-[#2B3674] italic">"Activity description..."</td>
                   <td className="py-5 text-center">
                     <span className="bg-green-100 text-green-600 px-4 py-1.5 rounded-full text-xs font-bold">Published</span>
                   </td>
@@ -170,10 +203,7 @@ export default function DashboardPage() {
         <div className="bg-white p-8 rounded-[24px] shadow-sm">
            <div className="flex justify-between items-center mb-8">
              <h3 className="text-xl font-bold text-[#2B3674]">Organization</h3>
-             <button 
-              onClick={handleAddNewOrg}
-              className="text-[#4318FF] text-xs font-bold hover:underline flex items-center gap-1"
-             >
+             <button onClick={handleAddNewOrg} className="text-[#4318FF] text-xs font-bold hover:underline flex items-center gap-1">
                <Plus size={14} /> Add New
              </button>
            </div>

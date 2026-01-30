@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
-import { ProfileProvider, useProfile } from "../../context/ProfileContext";
-import { LanguageProvider, useLanguage } from "../../context/LanguageContext"; // Pastikan import ini ada
+import { ProfileProvider, useProfile } from "../../../context/ProfileContext";
+import { LanguageProvider, useLanguage } from "../../../context/LanguageContext"; // Pastikan import ini ada
 import Link from "next/link";
 import { Bell, Globe, ArrowLeft, ChevronDown, Check } from "lucide-react";
 
